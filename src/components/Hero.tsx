@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { gsap } from "@/lib/gsap";
-import { Check, Copy, ArrowDown, Code2, Layers, ArrowUpRight, FileText } from "lucide-react";
+import { Check, Copy, ArrowDown, Code2, Layers, ArrowUpRight, Download } from "lucide-react";
 import { toast } from "sonner";
 import { FaNodeJs, FaJava } from "react-icons/fa";
 import {
@@ -317,13 +317,20 @@ export default function Hero({
           </Button>
 
           <Button
+            asChild
             variant="outline"
             size="lg"
-            onClick={() => scrollToSection("#cv-generator")}
             className="h-11 sm:h-12 px-5 sm:px-6 rounded-lg font-semibold border-border hover:bg-secondary"
           >
-            <FileText className="w-4 h-4 mr-2" />
-            <span>{lang === "id" ? "Buat & Unduh CV" : "Generate CV"}</span>
+            <a
+              href={`/api/cv/download?template=ats-clean&lang=${lang}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+            >
+              <Download className="w-4 h-4 mr-2" />
+              <span>{lang === "id" ? "Unduh CV (PDF)" : "Download CV"}</span>
+            </a>
           </Button>
 
           <Button

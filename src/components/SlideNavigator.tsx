@@ -7,7 +7,6 @@ import {
   Home,
   Briefcase,
   Layers,
-  FileText,
   Mail,
   Command,
 } from "lucide-react";
@@ -23,8 +22,7 @@ const SLIDES: SlideItem[] = [
   { id: "hero", label: "Home", shortLabel: "01", icon: Home },
   { id: "experience", label: "Experience", shortLabel: "02", icon: Briefcase },
   { id: "projects", label: "Projects", shortLabel: "03", icon: Layers },
-  { id: "cv-generator", label: "CV Generator", shortLabel: "04", icon: FileText },
-  { id: "contact", label: "Contact", shortLabel: "05", icon: Mail },
+  { id: "contact", label: "Contact", shortLabel: "04", icon: Mail },
 ];
 
 export default function SlideNavigator() {
