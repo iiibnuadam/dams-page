@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"strings"
 	"sync"
 
 	"cv-landing-page-backend/internal/app"
@@ -22,6 +23,22 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		fiberApp := app.New(cfg)
 		httpHandler = adaptor.FiberApp(fiberApp)
 	})
+
+	// Restore original request path from Vercel rewrite (?__path=/...)
+	q := r.URL.Query()
+	if origPath := q.Get("__path"); origPath != "" {
+		q.Del("__path")
+		if !strings.HasPrefix(origPath, "/") {
+			origPath = "/" + origPath
+		}
+		r.URL.Path = origPath
+		r.URL.RawPath = ""
+		r.URL.RawQuery = q.Encode()
+		r.RequestURI = r.URL.RequestURI()
+	} else if r.URL.Path == "/api/index" {
+		r.URL.Path = "/"
+		r.RequestURI = r.URL.RequestURI()
+	}
 
 	httpHandler(w, r)
 }
