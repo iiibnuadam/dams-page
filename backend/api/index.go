@@ -24,10 +24,13 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		httpHandler = adaptor.FiberApp(fiberApp)
 	})
 
-	// Restore original request path from Vercel rewrite (?__path=/...)
+	// Restore original request path from Vercel rewrite (?__path=/:path*)
 	q := r.URL.Query()
 	if origPath := q.Get("__path"); origPath != "" {
 		q.Del("__path")
+		for strings.HasPrefix(origPath, "//") {
+			origPath = origPath[1:]
+		}
 		if !strings.HasPrefix(origPath, "/") {
 			origPath = "/" + origPath
 		}

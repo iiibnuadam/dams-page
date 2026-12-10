@@ -15,7 +15,9 @@ async function getSectionData<T>(section: string): Promise<T | undefined> {
       cache: "no-store",
     });
     if (!res.ok) return undefined;
-    return res.json();
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) return undefined;
+    return await res.json();
   } catch (error) {
     console.error(`Error fetching ${section}:`, error);
     return undefined;
@@ -80,7 +82,10 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: hero?.name?.en || "Ibnu Adam",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    url:
+      process.env.NEXT_PUBLIC_URL ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      "http://localhost:3000",
     jobTitle: hero?.tags?.[0] || "Web Developer",
     description: hero?.description?.en,
     sameAs: contact?.socials?.map((s) => s.url) || [],

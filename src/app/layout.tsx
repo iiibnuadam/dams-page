@@ -16,12 +16,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(
+function resolveMetadataBase(): URL {
+  const raw =
     process.env.NEXT_PUBLIC_URL ||
-      process.env.NEXTAUTH_URL ||
-      "http://localhost:3000"
-  ),
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXTAUTH_URL ||
+    "http://localhost:3000";
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(normalized);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
+export const metadata: Metadata = {
+  metadataBase: resolveMetadataBase(),
   title: {
     default: "Ibnu Adam - Portfolio",
     template: "%s | Ibnu Adam",
