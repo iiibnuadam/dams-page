@@ -95,6 +95,7 @@ export default function MainContent({ cmsData }: MainContentProps) {
             key="contact"
             contact={contact}
             footerText={footer.rights}
+            lang={lang}
           />
         );
       default:

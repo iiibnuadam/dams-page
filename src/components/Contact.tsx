@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   Send,
   ArrowUp,
+  Download,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { toast } from "sonner";
@@ -34,9 +35,10 @@ interface ContactInfo {
 interface ContactProps {
   contact?: ContactInfo;
   footerText?: string;
+  lang?: "en" | "id";
 }
 
-export default function Contact({ contact, footerText }: ContactProps) {
+export default function Contact({ contact, footerText, lang = "en" }: ContactProps) {
   const containerRef = useRef<HTMLElement>(null);
   const emailBoxRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
@@ -223,6 +225,23 @@ export default function Contact({ contact, footerText }: ContactProps) {
                   <Copy className="w-4 h-4 mr-2" />
                 )}
                 <span>{copied ? "Email Copied!" : "Copy Email"}</span>
+              </Button>
+
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-12 px-5 rounded-lg border-border hover:bg-secondary font-medium"
+              >
+                <a
+                  href={`/api/cv/download?template=ats-clean&lang=${lang}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  <span>{lang === "id" ? "Unduh CV (PDF)" : "Download CV"}</span>
+                </a>
               </Button>
             </div>
           </div>

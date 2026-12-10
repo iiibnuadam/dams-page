@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { gsap } from "@/lib/gsap";
-import { Check, Copy, ArrowDown, Code2, Layers, ArrowUpRight, Download } from "lucide-react";
+import { Check, Copy, ArrowDown, Code2, Layers, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { FaNodeJs, FaJava } from "react-icons/fa";
 import {
@@ -314,23 +314,6 @@ export default function Hero({
           >
             <span>{lang === "id" ? "Lihat Proyek Unggulan" : "Explore Featured Work"}</span>
             <ArrowDown className="w-4 h-4 ml-2 transition-transform group-hover:translate-y-0.5" />
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="h-11 sm:h-12 px-5 sm:px-6 rounded-lg font-semibold border-border hover:bg-secondary"
-          >
-            <a
-              href={`/api/cv/download?template=ats-clean&lang=${lang}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              download
-            >
-              <Download className="w-4 h-4 mr-2" />
-              <span>{lang === "id" ? "Unduh CV (PDF)" : "Download CV"}</span>
-            </a>
           </Button>
 
           <Button

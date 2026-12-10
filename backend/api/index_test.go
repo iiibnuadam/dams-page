@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-func TestVercelRewriteRouting(t *testing.T) {
+func TestVercelRouting(t *testing.T) {
 	t.Run("root status page", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/api/index?__path=/", nil)
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
 		rec := httptest.NewRecorder()
 		Handler(rec, req)
 
@@ -24,8 +24,8 @@ func TestVercelRewriteRouting(t *testing.T) {
 		}
 	})
 
-	t.Run("api health via rewrite", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/api/index?__path=/api/health", nil)
+	t.Run("api health", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/api/health", nil)
 		rec := httptest.NewRecorder()
 		Handler(rec, req)
 
@@ -37,8 +37,19 @@ func TestVercelRewriteRouting(t *testing.T) {
 		}
 	})
 
+	t.Run("post auth login reaches login handler (not 405)", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/auth/login", strings.NewReader(`{}`))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		Handler(rec, req)
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 validation error from login handler, got %d: %s", rec.Code, rec.Body.String())
+		}
+	})
+
 	t.Run("cv templates preserves query params", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/api/index?__path=/api/cv/templates&lang=en", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/cv/templates?lang=en", nil)
 		rec := httptest.NewRecorder()
 		Handler(rec, req)
 
