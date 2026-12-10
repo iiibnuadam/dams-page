@@ -49,6 +49,7 @@ type CVPreset struct {
 	Name      string             `json:"name" bson:"name" validate:"required,min=1,max=80"`
 	RoleTag   string             `json:"roleTag,omitempty" bson:"roleTag,omitempty"`
 	Config    CVGenerateRequest  `json:"config" bson:"config"`
+	IsPublic  bool               `json:"isPublic" bson:"isPublic"`
 	CreatedAt time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt time.Time          `json:"updatedAt" bson:"updatedAt"`
 }

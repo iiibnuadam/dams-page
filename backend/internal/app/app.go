@@ -309,6 +309,7 @@ func New(cfg *config.Config) *fiber.App {
 	cv.Post("/generate", cvHandler.Generate)
 	cv.Get("/presets", requireAuth, cvHandler.ListPresets)
 	cv.Post("/presets", requireAuth, cvHandler.CreatePreset)
+	cv.Post("/presets/public", requireAuth, cvHandler.SetPublicPreset)
 	cv.Delete("/presets", requireAuth, cvHandler.DeletePreset)
 	cv.Delete("/presets/:id", requireAuth, cvHandler.DeletePreset)
 

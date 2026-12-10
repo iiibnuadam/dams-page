@@ -37,11 +37,24 @@ func (h *CVHandler) Templates(c *fiber.Ctx) error {
 	})
 }
 
+// Download serves the landing-page CV: the preset marked public in the admin, or the full CV if none is.
 func (h *CVHandler) Download(c *fiber.Ctx) error {
-	req := models.CVGenerateRequest{
-		Template: c.Query("template", models.TemplateATSClean),
-		Lang:     c.Query("lang", "en"),
+	var req models.CVGenerateRequest
+	if database, err := db.GetDatabase(h.cfg.MongoURI); err == nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		var preset models.CVPreset
+		if database.Collection("CvPresets").FindOne(ctx, bson.M{"isPublic": true}).Decode(&preset) == nil {
+			req = preset.Config
+		}
 	}
+	if t := c.Query("template"); t != "" {
+		req.Template = t
+	}
+	if req.Template == "" {
+		req.Template = models.TemplateATSClean
+	}
+	req.Lang = c.Query("lang", "en")
 	return h.renderAndSend(c, req)
 }
 
@@ -316,6 +329,47 @@ func (h *CVHandler) CreatePreset(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(preset)
+}
+
+// SetPublicPreset marks one preset as the landing-page download ({"id": ""} clears it).
+func (h *CVHandler) SetPublicPreset(c *fiber.Ctx) error {
+	var body struct {
+		ID string `json:"id"`
+	}
+	if err := c.BodyParser(&body); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request body"})
+	}
+	var objID primitive.ObjectID
+	if body.ID != "" {
+		id, err := primitive.ObjectIDFromHex(body.ID)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid preset ID"})
+		}
+		objID = id
+	}
+
+	database, err := db.GetDatabase(h.cfg.MongoURI)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Database not configured"})
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	coll := database.Collection("CvPresets")
+	if body.ID != "" {
+		res, err := coll.UpdateOne(ctx, bson.M{"_id": objID}, bson.M{"$set": bson.M{"isPublic": true}})
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to update preset"})
+		}
+		if res.MatchedCount == 0 {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "Preset not found"})
+		}
+	}
+	// ponytail: two writes without a transaction; a crash between them leaves two public presets and FindOne picks one.
+	if _, err := coll.UpdateMany(ctx, bson.M{"_id": bson.M{"$ne": objID}}, bson.M{"$set": bson.M{"isPublic": false}}); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to update presets"})
+	}
+	return c.JSON(fiber.Map{"success": true, "id": body.ID})
 }
 
 func (h *CVHandler) DeletePreset(c *fiber.Ctx) error {

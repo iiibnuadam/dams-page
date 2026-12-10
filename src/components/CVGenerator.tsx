@@ -56,6 +56,7 @@ interface CVPreset {
   name: string;
   roleTag?: string;
   config: CVConfigPayload;
+  isPublic?: boolean;
   updatedAt: string;
 }
 
@@ -372,6 +373,25 @@ export default function CVGenerator({
     }
   };
 
+  const handleTogglePublicPreset = async (preset: CVPreset) => {
+    const id = preset.isPublic ? "" : preset.id;
+    try {
+      const res = await fetch("/api/cv/presets/public", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) throw new Error();
+      setPresets((prev) => prev.map((p) => ({ ...p, isPublic: p.id === id })));
+      toast.success(
+        id ? `Landing page download now uses "${preset.name}"` : "Landing page download reset to the full CV"
+      );
+    } catch {
+      toast.error("Could not update landing page download");
+    }
+  };
+
   const applyPreset = (preset: CVPreset) => {
     const cfg = preset.config;
     setTemplate((cfg.template as CVTemplateId) || "ats-clean");
@@ -443,12 +463,22 @@ export default function CVGenerator({
               <p className="text-xs text-muted-foreground">
                 No presets yet. Configure a template below and save it for one-click reuse.
               </p>
-            ) : (
+            ) : null}
+            {!presetsLoading && presets.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {presets.find((p) => p.isPublic)
+                  ? `Landing page "Download CV" uses: ${presets.find((p) => p.isPublic)!.name}`
+                  : "Landing page \"Download CV\" includes every section. Click the download icon on a preset to use it instead."}
+              </p>
+            )}
+            {presetsLoading || presets.length === 0 ? null : (
               <div className="flex flex-wrap gap-2">
                 {presets.map((preset) => (
                   <div
                     key={preset.id}
-                    className="inline-flex items-center rounded-lg border border-border bg-secondary overflow-hidden"
+                    className={`inline-flex items-center rounded-lg border bg-secondary overflow-hidden ${
+                      preset.isPublic ? "border-primary" : "border-border"
+                    }`}
                   >
                     <button
                       type="button"
@@ -461,6 +491,18 @@ export default function CVGenerator({
                           ({preset.roleTag})
                         </span>
                       ) : null}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePublicPreset(preset)}
+                      className={`min-h-[36px] px-2 border-l border-border transition-colors ${
+                        preset.isPublic ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                      }`}
+                      aria-pressed={!!preset.isPublic}
+                      aria-label={`Use ${preset.name} for the landing page CV download`}
+                      title={preset.isPublic ? "Used for the landing page download (click to unset)" : "Use for the landing page download"}
+                    >
+                      <Download className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"

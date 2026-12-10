@@ -79,6 +79,10 @@ export interface ProjectItem {
   technologies: string[];
   link?: string;
   github?: string;
+  category?: string;
+  role?: string;
+  impactMetric?: string;
+  architectureNotes?: string[];
 }
 
 export interface Projects {

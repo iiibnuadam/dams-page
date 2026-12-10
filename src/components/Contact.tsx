@@ -234,7 +234,7 @@ export default function Contact({ contact, footerText, lang = "en" }: ContactPro
                 className="h-12 px-5 rounded-lg border-border hover:bg-secondary font-medium"
               >
                 <a
-                  href={`/api/cv/download?template=ats-clean&lang=${lang}`}
+                  href={`/api/cv/download?lang=${lang}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   download

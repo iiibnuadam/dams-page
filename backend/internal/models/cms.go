@@ -120,11 +120,15 @@ type EducationAndAwardsSection struct {
 }
 
 type ProjectLocale struct {
-	Title        string   `json:"title" bson:"title" validate:"required,min=1"`
-	Description  string   `json:"description" bson:"description" validate:"required,min=1"`
-	Technologies []string `json:"technologies" bson:"technologies" validate:"required,min=1"`
-	Link         string   `json:"link,omitempty" bson:"link,omitempty"`
-	Github       string   `json:"github,omitempty" bson:"github,omitempty"`
+	Title             string   `json:"title" bson:"title" validate:"required,min=1"`
+	Description       string   `json:"description" bson:"description" validate:"required,min=1"`
+	Technologies      []string `json:"technologies" bson:"technologies" validate:"required,min=1"`
+	Link              string   `json:"link,omitempty" bson:"link,omitempty"`
+	Github            string   `json:"github,omitempty" bson:"github,omitempty"`
+	Category          string   `json:"category,omitempty" bson:"category,omitempty"`
+	Role              string   `json:"role,omitempty" bson:"role,omitempty"`
+	ImpactMetric      string   `json:"impactMetric,omitempty" bson:"impactMetric,omitempty"`
+	ArchitectureNotes []string `json:"architectureNotes,omitempty" bson:"architectureNotes,omitempty"`
 }
 
 type ProjectItem struct {
