@@ -268,6 +268,12 @@ export default function WorkExperience({
                     <MapPin className="w-3.5 h-3.5" />
                     <span>{sanitizeText(current.location)}</span>
                   </span>
+                  {current.type && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary border border-border">
+                      <Briefcase className="w-3.5 h-3.5" />
+                      <span>{sanitizeText(current.type)}</span>
+                    </span>
+                  )}
                 </div>
               </div>
 
