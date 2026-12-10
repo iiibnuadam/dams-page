@@ -277,6 +277,8 @@ function ArrayInput({
     if (directTitle?.en) return directTitle.en;
     if (directTitle?.id) return directTitle.id;
     if (directName?.en) return directName.en;
+    const directValue = item?.value as { en?: string } | undefined;
+    if (directValue?.en) return directValue.en;
 
     return `Item ${idx + 1}`;
   };

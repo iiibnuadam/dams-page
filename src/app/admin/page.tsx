@@ -79,6 +79,7 @@ import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import SectionReorder from "@/components/admin/SectionReorder";
+import { HERO_DEFAULTS } from "@/lib/hero-defaults";
 import { extractLocalizedData } from "@/lib/utils";
 import {
   Hero as HeroType,
@@ -161,7 +162,8 @@ export default function AdminPage() {
         const json = await res.json();
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { _id, __v, ...rest } = json;
-        setData(rest);
+        // Prefill hero fields the stored document doesn't have yet with what the site currently shows.
+        setData(section === "hero" ? { ...structuredClone(HERO_DEFAULTS), ...rest } : rest);
       } else {
         setData({});
       }

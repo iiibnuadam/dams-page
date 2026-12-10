@@ -12,7 +12,13 @@ type OptionalLocalizedString struct {
 	ID string `json:"id,omitempty" bson:"id,omitempty"`
 }
 
+type NavLogo struct {
+	Light string `json:"light,omitempty" bson:"light,omitempty"`
+	Dark  string `json:"dark,omitempty" bson:"dark,omitempty"`
+}
+
 type NavSection struct {
+	Logo       NavLogo         `json:"logo" bson:"logo"`
 	Experience LocalizedString `json:"experience" bson:"experience" validate:"required"`
 	Education  LocalizedString `json:"education" bson:"education" validate:"required"`
 	Projects   LocalizedString `json:"projects" bson:"projects" validate:"required"`
@@ -23,14 +29,25 @@ type HeroStatus struct {
 	Variant string `json:"variant" bson:"variant" validate:"required,oneof=available open busy"`
 }
 
+type HeroCredential struct {
+	Value OptionalLocalizedString `json:"value" bson:"value"`
+	Label OptionalLocalizedString `json:"label" bson:"label"`
+	Sub   OptionalLocalizedString `json:"sub" bson:"sub"`
+	Href  string                  `json:"href,omitempty" bson:"href,omitempty"`
+}
+
 type HeroSection struct {
-	Name        LocalizedString `json:"name" bson:"name" validate:"required"`
-	Tags        []string        `json:"tags" bson:"tags" validate:"required,min=1"`
-	Description LocalizedString `json:"description" bson:"description" validate:"required"`
-	CTA         LocalizedString `json:"cta" bson:"cta" validate:"required"`
-	Contact     LocalizedString `json:"contact" bson:"contact" validate:"required"`
-	Status      HeroStatus      `json:"status" bson:"status" validate:"required"`
-	Skills      []string        `json:"skills" bson:"skills" validate:"required,min=1"`
+	Image       string                  `json:"image,omitempty" bson:"image"`
+	Headline    OptionalLocalizedString `json:"headline" bson:"headline"`
+	Location    string                  `json:"location,omitempty" bson:"location"`
+	Credentials []HeroCredential        `json:"credentials,omitempty" bson:"credentials"`
+	Name        LocalizedString         `json:"name" bson:"name" validate:"required"`
+	Tags        []string                `json:"tags" bson:"tags" validate:"required,min=1"`
+	Description LocalizedString         `json:"description" bson:"description" validate:"required"`
+	CTA         LocalizedString         `json:"cta" bson:"cta" validate:"required"`
+	Contact     LocalizedString         `json:"contact" bson:"contact" validate:"required"`
+	Status      HeroStatus              `json:"status" bson:"status" validate:"required"`
+	Skills      []string                `json:"skills" bson:"skills" validate:"required,min=1"`
 }
 
 type ExperienceLocale struct {

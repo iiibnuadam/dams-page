@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { gsap } from "@/lib/gsap";
 import { Check, Copy, ArrowDown, Code2, Layers, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
+import { HERO_DEFAULTS } from "@/lib/hero-defaults";
+import { extractLocalizedData } from "@/lib/utils";
 import { FaNodeJs, FaJava } from "react-icons/fa";
 import {
   SiNextdotjs,
@@ -24,6 +26,9 @@ interface HeroProps {
   email?: string;
   image?: string;
   skills?: string[];
+  headline?: string;
+  location?: string;
+  credentials?: Array<{ value?: string; label?: string; sub?: string; href?: string }>;
   status?: {
     variant: "available" | "open" | "busy";
   };
@@ -36,7 +41,11 @@ export default function Hero({
   status = { variant: "available" },
   skills = [],
   email: emailProp,
-  contact: contactProp,
+  cta,
+  contact,
+  headline,
+  location,
+  credentials: credentialsProp,
   lang = "en",
 }: HeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -47,10 +56,7 @@ export default function Hero({
   const metricsRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
 
-  // Email taken from backend props (cmsData.contact.email) with verified fallback
-  const email =
-    emailProp ||
-    (contactProp && contactProp.includes("@") ? contactProp : "ibnuadam.biz@gmail.com");
+  const email = emailProp || "ibnuadam.biz@gmail.com";
 
   // GSAP Entrance Timeline (MOTION dial 3)
   useEffect(() => {
@@ -148,38 +154,11 @@ export default function Hero({
 
   const currentStatus = statusConfig[status.variant] || statusConfig.available;
 
-  // Real, verified credentials from CV (R-17, R-36, C-5)
-  const credentials: Array<{
-    value: string;
-    label: string;
-    sub: string;
-    href?: string;
-    topicId?: string;
-  }> = [
-    {
-      value: "5+ Years",
-      label: lang === "id" ? "Pengalaman Rekayasa" : "Engineering Experience",
-      sub: "Enterprise & Scale",
-    },
-    {
-      value: "BimbelKu",
-      label: "Founder & Architect",
-      sub: "bimbelku.web.id",
-      href: "https://bimbelku.web.id",
-    },
-    {
-      value: "3.79 GPA",
-      label: lang === "id" ? "Teknik Informatika UNY" : "Informatics Engineering UNY",
-      sub: lang === "id" ? "Cum Laude Honors" : "Cum Laude Honors",
-    },
-    {
-      value: "Web Dev",
-      label: lang === "id" ? "Jasa Pembuatan Website" : "Web Development Services",
-      sub: lang === "id" ? "Landing Page & Web App" : "Landing Pages & Web Apps",
-      href: "#contact",
-      topicId: "project",
-    },
-  ];
+  const credentials = (
+    credentialsProp?.length
+      ? credentialsProp
+      : extractLocalizedData<NonNullable<HeroProps["credentials"]>>(HERO_DEFAULTS.credentials, lang)
+  ).filter((c) => c.value);
 
   // Monochrome skill icon resolver (R-29: no rainbow icon clutter)
   const getSkillIcon = (skillName: string) => {
@@ -258,7 +237,7 @@ export default function Hero({
           </div>
 
           <span className="text-xs text-muted-foreground font-mono">
-            Jakarta, Indonesia (WIB)
+            {location || HERO_DEFAULTS.location}
           </span>
         </div>
 
@@ -267,15 +246,7 @@ export default function Hero({
           ref={titleRef}
           className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-[1.1] max-w-4xl"
         >
-          {lang === "id" ? (
-            <>
-              Solusi Web & Arsitektur Frontend Presisi.
-            </>
-          ) : (
-            <>
-              High-Performance Web & Frontend Architecture.
-            </>
-          )}
+          {headline || HERO_DEFAULTS.headline[lang]}
         </h1>
 
         {/* Introduction / Bio */}
@@ -312,7 +283,7 @@ export default function Hero({
             onClick={() => scrollToSection("#projects")}
             className="h-11 sm:h-12 px-5 sm:px-6 rounded-lg font-semibold shadow-xs group"
           >
-            <span>{lang === "id" ? "Lihat Proyek Unggulan" : "Explore Featured Work"}</span>
+            <span>{cta || (lang === "id" ? "Lihat Proyek Unggulan" : "Explore Featured Work")}</span>
             <ArrowDown className="w-4 h-4 ml-2 transition-transform group-hover:translate-y-0.5" />
           </Button>
 
@@ -322,7 +293,7 @@ export default function Hero({
             onClick={() => scrollToSection("#contact")}
             className="h-11 sm:h-12 px-5 sm:px-6 rounded-lg font-semibold border-border hover:bg-secondary"
           >
-            <span>{lang === "id" ? "Mulai Diskusi" : "Start a Conversation"}</span>
+            <span>{contact || (lang === "id" ? "Mulai Diskusi" : "Start a Conversation")}</span>
           </Button>
 
           <button
@@ -345,8 +316,8 @@ export default function Hero({
           ref={metricsRef}
           className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-border grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8"
         >
-          {credentials.map((item) => (
-            <div key={item.value} className="flex flex-col">
+          {credentials.map((item, i) => (
+            <div key={i} className="flex flex-col">
               {item.href ? (
                 <a
                   href={item.href}
@@ -356,10 +327,11 @@ export default function Hero({
                     item.href.startsWith("#")
                       ? (e) => {
                           e.preventDefault();
-                          if (item.topicId && typeof window !== "undefined") {
+                          // Links to the contact section preselect the "project" topic.
+                          if (item.href === "#contact") {
                             window.dispatchEvent(
                               new CustomEvent("select-contact-topic", {
-                                detail: { topicId: item.topicId },
+                                detail: { topicId: "project" },
                               })
                             );
                           }

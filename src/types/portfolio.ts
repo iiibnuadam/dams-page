@@ -11,6 +11,9 @@ export interface Nav {
 
 export interface Hero {
   name: string;
+  headline?: string;
+  location?: string;
+  credentials?: Array<{ value?: string; label?: string; sub?: string; href?: string }>;
   tags: string[];
   description: string;
   cta: string;

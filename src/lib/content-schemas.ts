@@ -83,6 +83,20 @@ export const SCHEMAS: Record<string, Schema> = {
         ],
       },
       {
+        name: "headline",
+        label: "Headline",
+        type: "object",
+        fields: [
+          { name: "en", label: "English", type: "text" },
+          { name: "id", label: "Indonesian", type: "text" },
+        ],
+      },
+      {
+        name: "location",
+        label: "Location",
+        type: "text",
+      },
+      {
         name: "tags",
         label: "Tags (Roles)",
         type: "list",
@@ -135,6 +149,41 @@ export const SCHEMAS: Record<string, Schema> = {
         name: "skills",
         label: "Skills",
         type: "list",
+      },
+      {
+        name: "credentials",
+        label: "Credential Cards",
+        type: "array",
+        itemFields: [
+          {
+            name: "value",
+            label: "Value",
+            type: "object",
+            fields: [
+              { name: "en", label: "English", type: "text" },
+              { name: "id", label: "Indonesian", type: "text" },
+            ],
+          },
+          {
+            name: "label",
+            label: "Label",
+            type: "object",
+            fields: [
+              { name: "en", label: "English", type: "text" },
+              { name: "id", label: "Indonesian", type: "text" },
+            ],
+          },
+          {
+            name: "sub",
+            label: "Subtext",
+            type: "object",
+            fields: [
+              { name: "en", label: "English", type: "text" },
+              { name: "id", label: "Indonesian", type: "text" },
+            ],
+          },
+          { name: "href", label: "Link (URL or #section, optional)", type: "text" },
+        ],
       },
     ],
   },

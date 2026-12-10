@@ -20,6 +20,14 @@ export interface CMSNav {
 
 export interface CMSHero {
   name: Localized<string>;
+  headline?: Localized<string>;
+  location?: string;
+  credentials?: Array<{
+    value: Localized<string>;
+    label: Localized<string>;
+    sub: Localized<string>;
+    href?: string;
+  }>;
   tags: string[];
   description: Localized<string>;
   cta: Localized<string>;
