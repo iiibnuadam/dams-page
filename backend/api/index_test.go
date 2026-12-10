@@ -8,8 +8,8 @@ import (
 )
 
 func TestVercelRouting(t *testing.T) {
-	t.Run("root status page", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/", nil)
+	t.Run("root via api/index rewrite", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/api/index", nil)
 		rec := httptest.NewRecorder()
 		Handler(rec, req)
 
@@ -24,8 +24,8 @@ func TestVercelRouting(t *testing.T) {
 		}
 	})
 
-	t.Run("api health", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/api/health", nil)
+	t.Run("api health via path query rewrite", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/api/index?path=health", nil)
 		rec := httptest.NewRecorder()
 		Handler(rec, req)
 
@@ -37,8 +37,8 @@ func TestVercelRouting(t *testing.T) {
 		}
 	})
 
-	t.Run("post auth login reaches login handler (not 405)", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodPost, "/api/auth/login", strings.NewReader(`{}`))
+	t.Run("post auth login via path query rewrite", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/api/index?path=auth/login", strings.NewReader(`{}`))
 		req.Header.Set("Content-Type", "application/json")
 		rec := httptest.NewRecorder()
 		Handler(rec, req)
@@ -48,8 +48,8 @@ func TestVercelRouting(t *testing.T) {
 		}
 	})
 
-	t.Run("cv templates preserves query params", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/api/cv/templates?lang=en", nil)
+	t.Run("cv templates preserves other query params", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/api/index?path=cv/templates&lang=en", nil)
 		rec := httptest.NewRecorder()
 		Handler(rec, req)
 
