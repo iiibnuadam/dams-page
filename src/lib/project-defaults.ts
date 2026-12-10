@@ -22,11 +22,11 @@ export const PROJECT_CATEGORIES = [
 // for CMS items (matched by title) that do not set them yet.
 export const PROJECT_DEFAULTS: ProjectItem[] = [
   {
-    title: "BimbelKu",
+    title: "SatuLes",
     description:
       "Platform manajemen operasional bimbingan belajar modern. Didukung arsitektur backend Go dan PostgreSQL, mengotomasi presensi foto kamera, jadwal kelas (privat & reguler), 3 skema tagihan SPP, kalkulasi honor tentor, hingga invoice WhatsApp instan.",
     technologies: ["Go", "PostgreSQL", "React", "TypeScript", "Tailwind CSS", "TanStack Router"],
-    link: "https://bimbelku.web.id",
+    link: "https://satules.web.id",
     category: "Product & SaaS",
     role: "Founder & Lead Architect",
     impactMetric: "Live EdTech SaaS Platform",

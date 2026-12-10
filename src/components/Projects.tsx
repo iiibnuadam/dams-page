@@ -234,9 +234,11 @@ export default function Projects({ projects = [], texts }: ProjectsProps) {
                           )}
                           <span className="truncate">{project.title}</span>
                         </span>
-                        <span className="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded bg-secondary text-muted-foreground shrink-0 truncate max-w-[105px]">
-                          {project.category}
-                        </span>
+                        {project.category && (
+                          <span className="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded bg-secondary text-muted-foreground shrink-0 truncate max-w-[105px]">
+                            {project.category}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-0.5">
                         <span className="text-[11px] sm:text-xs text-muted-foreground font-medium truncate">
@@ -278,9 +280,11 @@ export default function Projects({ projects = [], texts }: ProjectsProps) {
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-border w-full min-w-0">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                      <span className="text-[11px] sm:text-xs font-mono px-2.5 py-0.5 rounded-md bg-secondary border border-border text-foreground font-semibold">
-                        {currentProject.category}
-                      </span>
+                      {currentProject.category && (
+                        <span className="text-[11px] sm:text-xs font-mono px-2.5 py-0.5 rounded-md bg-secondary border border-border text-foreground font-semibold">
+                          {currentProject.category}
+                        </span>
+                      )}
                       {currentProject.role && (
                         <span className="text-[11px] sm:text-xs font-mono text-muted-foreground">
                           • {currentProject.role}
