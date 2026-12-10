@@ -320,6 +320,9 @@ func (h *CVHandler) CreatePreset(c *fiber.Ctx) error {
 
 func (h *CVHandler) DeletePreset(c *fiber.Ctx) error {
 	idHex := c.Params("id")
+	if idHex == "" {
+		idHex = c.Query("id")
+	}
 	objID, err := primitive.ObjectIDFromHex(idHex)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid preset ID"})

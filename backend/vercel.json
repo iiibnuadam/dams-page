@@ -1,13 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "/api/index?path=:path*"
-    },
-    {
-      "source": "/",
-      "destination": "/api/index"
-    }
+    { "source": "/", "destination": "/api/index" },
+    { "source": "/api/auth/login", "destination": "/api/auth?action=login" },
+    { "source": "/api/auth/logout", "destination": "/api/auth?action=logout" },
+    { "source": "/api/auth/me", "destination": "/api/auth?action=me" },
+    { "source": "/api/cms/nav", "destination": "/api/cms?section=nav" },
+    { "source": "/api/cms/hero", "destination": "/api/cms?section=hero" },
+    { "source": "/api/cms/workExperience", "destination": "/api/cms?section=workExperience" },
+    { "source": "/api/cms/educationAndAwards", "destination": "/api/cms?section=educationAndAwards" },
+    { "source": "/api/cms/projects", "destination": "/api/cms?section=projects" },
+    { "source": "/api/cms/contact", "destination": "/api/cms?section=contact" },
+    { "source": "/api/cms/footer", "destination": "/api/cms?section=footer" },
+    { "source": "/api/cms/settings", "destination": "/api/cms?section=settings" },
+    { "source": "/api/cv/templates", "destination": "/api/cv?action=templates" },
+    { "source": "/api/cv/download", "destination": "/api/cv?action=download" },
+    { "source": "/api/cv/generate", "destination": "/api/cv?action=generate" },
+    { "source": "/api/cv/presets", "destination": "/api/cv?action=presets" }
   ]
 }

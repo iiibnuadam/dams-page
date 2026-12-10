@@ -357,7 +357,7 @@ export default function CVGenerator({
 
   const handleDeletePreset = async (id: string) => {
     try {
-      const res = await fetch(`/api/cv/presets/${id}`, {
+      const res = await fetch(`/api/cv/presets?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
         credentials: "include",
       });
