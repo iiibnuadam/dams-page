@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useSession, signOut } from "next-auth/react";
+import { useAuth } from "@/components/SessionProvider";
 import { useRouter } from "next/navigation";
 import { CMSSectionData, CMSSettings } from "@/types/cms";
 import { SCHEMAS } from "@/lib/content-schemas";
 import FormBuilder from "@/components/admin/FormBuilder";
 import ProfileForm from "@/components/admin/ProfileForm";
 import { ImageGallery } from "@/components/admin/ImageManager";
+import CVGenerator from "@/components/CVGenerator";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -51,6 +52,7 @@ import {
   Monitor,
   Settings,
   RefreshCw,
+  FileText,
 } from "lucide-react";
 
 const SECTION_ICONS: Record<string, React.ElementType> = {
@@ -61,6 +63,7 @@ const SECTION_ICONS: Record<string, React.ElementType> = {
   projects: FolderGit2,
   contact: Mail,
   media: ImageIcon,
+  cvGenerator: FileText,
   footer: PanelBottom,
   settings: Settings,
 };
@@ -87,13 +90,19 @@ import {
   Nav as NavType,
 } from "@/types/portfolio";
 
-const SECTIONS = [...Object.keys(SCHEMAS), "media"];
+const SECTIONS = [...Object.keys(SCHEMAS), "media", "cvGenerator"];
 
 export default function AdminPage() {
-  const { data: session, status } = useSession();
+  const { user, status, logout } = useAuth();
   const router = useRouter();
   const [activeSection, setActiveSection] = useState(SECTIONS[0]);
   const [data, setData] = useState<Partial<CMSSectionData>>({});
+  const [cvContext, setCvContext] = useState<{
+    name?: string;
+    skills: string[];
+    experiences: WorkExperienceType["experiences"];
+    projects: ProjectsType["items"];
+  }>({ skills: [], experiences: [], projects: [] });
   const [loading, setLoading] = useState(false);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
   const [previewLang, setPreviewLang] = useState<"en" | "id">("en");
@@ -110,13 +119,41 @@ export default function AdminPage() {
   }, [status, router]);
 
   useEffect(() => {
-    if (session && activeSection !== "profile") {
+    if (user && activeSection === "cvGenerator") {
+      (async () => {
+        try {
+          const [heroRes, workRes, projRes] = await Promise.all([
+            fetch("/api/cms/hero"),
+            fetch("/api/cms/workExperience"),
+            fetch("/api/cms/projects"),
+          ]);
+          const [heroJson, workJson, projJson] = await Promise.all([
+            heroRes.ok ? heroRes.json() : {},
+            workRes.ok ? workRes.json() : {},
+            projRes.ok ? projRes.json() : {},
+          ]);
+          const heroLoc = extractLocalizedData<HeroType>(heroJson, "en");
+          const workLoc = extractLocalizedData<WorkExperienceType>(workJson, "en");
+          const projLoc = extractLocalizedData<ProjectsType>(projJson, "en");
+          setCvContext({
+            name: heroLoc?.name || "Ibnu Adam",
+            skills: Array.isArray(heroLoc?.skills) ? heroLoc.skills : [],
+            experiences: Array.isArray(workLoc?.experiences) ? workLoc.experiences : [],
+            projects: Array.isArray(projLoc?.items) ? projLoc.items : [],
+          });
+        } catch {
+          // Leave empty arrays on error
+        }
+      })();
+      return;
+    }
+    if (user && activeSection !== "profile") {
       fetchData(activeSection);
     }
-  }, [activeSection, session]);
+  }, [activeSection, user]);
 
   const fetchData = async (section: string) => {
-    if (section === "media") return;
+    if (section === "media" || section === "cvGenerator") return;
     setLoading(true);
     try {
       const res = await fetch(`/api/cms/${section}`);
@@ -290,16 +327,19 @@ export default function AdminPage() {
     );
   }
 
-  if (!session) {
+  if (!user) {
     return null;
   }
 
   const isProfile = activeSection === "profile";
   const isMedia = activeSection === "media";
+  const isCVGenerator = activeSection === "cvGenerator";
   const currentSchema = isProfile
     ? { name: "Profile Settings" }
     : isMedia
     ? { name: "Media Manager" }
+    : isCVGenerator
+    ? { name: "CV Generator" }
     : SCHEMAS[activeSection];
 
   return (
@@ -370,6 +410,8 @@ export default function AdminPage() {
                       isSidebarCollapsed
                         ? section === "media"
                           ? "Media Manager"
+                          : section === "cvGenerator"
+                          ? "CV Generator"
                           : SCHEMAS[section].name
                         : ""
                     }
@@ -381,6 +423,8 @@ export default function AdminPage() {
                         <Icon className="mr-2 h-4 w-4" />
                         {section === "media"
                           ? "Media Manager"
+                          : section === "cvGenerator"
+                          ? "CV Generator"
                           : SCHEMAS[section].name}
                       </>
                     )}
@@ -424,10 +468,10 @@ export default function AdminPage() {
               <p className="text-xs text-muted-foreground mb-1">Logged in as</p>
               <div className="flex items-center gap-2">
                 <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary">
-                  {session.user?.name?.[0]?.toUpperCase()}
+                  {user?.name?.[0]?.toUpperCase()}
                 </div>
                 <p className="text-sm font-medium truncate flex-1">
-                  {session.user?.name}
+                  {user?.name}
                 </p>
               </div>
             </div>
@@ -457,7 +501,10 @@ export default function AdminPage() {
               variant="destructive"
               size="sm"
               className="w-full justify-center"
-              onClick={() => signOut()}
+              onClick={async () => {
+                await logout();
+                router.push("/auth/signin");
+              }}
               title="Sign Out"
             >
               <LogOut
@@ -491,10 +538,12 @@ export default function AdminPage() {
                   ? "Manage your account settings and preferences."
                   : isMedia
                   ? "Upload and manage images for your portfolio."
+                  : isCVGenerator
+                  ? "Generate tailored PDF resumes and manage role presets from your CMS data."
                   : "Manage and update content for this section."}
               </p>
             </div>
-            {!isProfile && !isMedia && (
+            {!isProfile && !isMedia && !isCVGenerator && (
               <div className="flex items-center gap-4">
                 <Dialog
                   open={isSaveDialogOpen}
@@ -585,6 +634,15 @@ export default function AdminPage() {
                       <ImageGallery />
                     </div>
                   </Card>
+                ) : activeSection === "cvGenerator" ? (
+                  <CVGenerator
+                    mode="admin"
+                    lang={previewLang}
+                    experiences={cvContext.experiences}
+                    projects={cvContext.projects}
+                    skills={cvContext.skills}
+                    defaultName={cvContext.name}
+                  />
                 ) : (
                   <div
                     ref={containerRef}

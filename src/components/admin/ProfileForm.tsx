@@ -17,18 +17,18 @@ import {
 } from "@/components/ui/form";
 import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/components/SessionProvider";
 
 type ProfileFormValues = z.infer<typeof ProfileSchema>;
 
 export default function ProfileForm() {
-  const { data: session, update } = useSession();
+  const { user, refresh } = useAuth();
   const [loading, setLoading] = useState(false);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(ProfileSchema),
     defaultValues: {
-      name: session?.user?.name || "",
+      name: user?.name || "",
       currentPassword: "",
       newPassword: "",
     },
@@ -54,7 +54,7 @@ export default function ProfileForm() {
       toast.success("Profile updated successfully");
 
       // Update session
-      await update({ name: data.name });
+      await refresh();
 
       // Reset password fields
       form.reset({

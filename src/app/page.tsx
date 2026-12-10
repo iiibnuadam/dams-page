@@ -5,7 +5,11 @@ import { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 async function getSectionData<T>(section: string): Promise<T | undefined> {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const baseUrl = (
+    process.env.GO_BACKEND_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:8080"
+  ).replace(/\/+$/, "");
   try {
     const res = await fetch(`${baseUrl}/api/cms/${section}`, {
       cache: "no-store",
@@ -76,7 +80,7 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: hero?.name?.en || "Ibnu Adam",
-    url: process.env.NEXTAUTH_URL || "http://localhost:3000",
+    url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
     jobTitle: hero?.tags?.[0] || "Web Developer",
     description: hero?.description?.en,
     sameAs: contact?.socials?.map((s) => s.url) || [],

@@ -60,7 +60,7 @@ export default function Header({ nav: navProp }: HeaderProps) {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
-      const sections = ["hero", "experience", "projects", "contact"];
+      const sections = ["hero", "experience", "projects", "cv-generator", "contact"];
       let currentSection = "";
 
       for (const section of sections) {
@@ -103,6 +103,7 @@ export default function Header({ nav: navProp }: HeaderProps) {
   const navLinks = [
     { href: "#experience", label: nav.experience || "Experience", id: "experience" },
     { href: "#projects", label: nav.projects || "Projects", id: "projects" },
+    { href: "#cv-generator", label: "CV Generator", id: "cv-generator" },
     { href: "#contact", label: nav.contact || "Contact", id: "contact" },
   ];
 

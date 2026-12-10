@@ -10,6 +10,7 @@ import Contact from "@/components/Contact";
 import FloatingHireMe from "@/components/FloatingHireMe";
 import TechStackExplorer from "@/components/TechStackExplorer";
 import SlideNavigator from "@/components/SlideNavigator";
+import CVGenerator from "@/components/CVGenerator";
 import { extractLocalizedData } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import {
@@ -91,11 +92,20 @@ export default function MainContent({ cmsData }: MainContentProps) {
         );
       case "contact":
         return (
-          <Contact
-            key="contact"
-            contact={contact}
-            footerText={footer.rights}
-          />
+          <div key="cv-and-contact">
+            <CVGenerator
+              mode="public"
+              lang={lang}
+              experiences={workExperience.experiences}
+              projects={projects.items}
+              skills={hero.skills}
+              defaultName={hero.name}
+            />
+            <Contact
+              contact={contact}
+              footerText={footer.rights}
+            />
+          </div>
         );
       default:
         return null;

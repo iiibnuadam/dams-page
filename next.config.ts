@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
+const rawBackendUrl = process.env.GO_BACKEND_URL || "http://localhost:8080";
+const backendUrl = rawBackendUrl.replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["mongoose"],
   images: {
     remotePatterns: [
       {
@@ -17,6 +19,14 @@ const nextConfig: NextConfig = {
         hostname: "*.public.blob.vercel-storage.com",
       },
     ],
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${backendUrl}/api/:path*`,
+      },
+    ];
   },
 };
 

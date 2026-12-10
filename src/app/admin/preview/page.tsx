@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
@@ -39,6 +39,9 @@ export default function PreviewPage() {
     lang: "en" | "id";
   } | null>(null);
 
+  const sectionRef = useRef<string | undefined>(undefined);
+  sectionRef.current = state?.section;
+
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data.type === "UPDATE_PREVIEW") {
@@ -53,13 +56,8 @@ export default function PreviewPage() {
           i18n.changeLanguage(event.data.lang);
         }
       } else if (event.data.type === "REFRESH") {
-        // Force reload full data
         setFullData(null);
-        // If we are in settings, this will trigger the useEffect to fetch data again
-        // If we are not in settings, we might want to reload the page or just re-fetch
-        if (state?.section === "settings") {
-          // Trigger re-fetch by setting fullData to null (already done)
-        } else {
+        if (sectionRef.current !== "settings") {
           window.location.reload();
         }
       }
